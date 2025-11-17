@@ -1,0 +1,133 @@
+/* Pagination visible */
+.pagination {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Arrière-plan de la fiche modal */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+}
+
+/* Contenu de la fiche entreprise */
+.modal-fiche {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  max-width: 600px;
+  width: 90%;
+  text-align: left;
+  position: relative;
+}
+
+/* Titre fiche */
+.modal-fiche h4 {
+  margin-bottom: 20px;
+}
+
+/* Texte de la fiche */
+.modal-fiche p {
+  margin-bottom: 10px;
+  font-size: 16px;
+  text-align: left;
+}
+
+/* Bouton de fermeture */
+.btn-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #aaa;
+  cursor: pointer;
+}
+
+.btn-close:hover {
+  color: #000;
+}
+
+/* Style pour bouton d'ouverture de formulaire */
+.btn-ajouter {
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+/* Modal du formulaire */
+.modal-form {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+  max-width: 650px;
+  width: 90%;
+  text-align: left;
+  position: relative;
+}
+
+/* Fermer le formulaire modal */
+.modal-form .btn-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 20px;
+}
+
+/* Champs de formulaire */
+.modal-form .form-group {
+  margin-bottom: 15px;
+}
+
+/* Bouton dans formulaire */
+.modal-form button {
+  margin-top: 15px;
+}
+
+/* Pour les champs avec icône */
+input::placeholder,
+select {
+  font-size: 14px;
+}
+
+/* Filtres alignés */
+.filtres {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filtres .form-control {
+  min-width: 200px;
+  flex: 1;
+}
+.btn-ajouter,
+.btn-exporter {
+  margin: 10px 10px; /* marge haut/bas 10px, gauche/droite 10px */
+}
+
+/* Pour séparer les boutons horizontalement */
+.btn-ajouter {
+  margin-right: 100px; /* espace à droite du bouton Ajouter */
+}
+
+/* Conteneur des boutons (optionnel, si tu veux un meilleur contrôle) */
+.boutons-container {
+  margin: 15px 0; /* marge haut et bas */
+  display: flex;
+  align-items: center;
+}
+.btn-exporter {
+  margin-right: 100px;  /* marge haut/bas 10px, gauche/droite 10px */
+}

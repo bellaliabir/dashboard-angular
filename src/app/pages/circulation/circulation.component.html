@@ -1,0 +1,135 @@
+<div class="content">
+    <div class="container-fluid">
+        <h4>Liste des carnets en circulation</h4>
+
+        <!-- Ligne actions -->
+        <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+            <button class="btn btn-success" (click)="ouvrirFormulaire()">➕ Ajouter</button>
+
+            <input type="number" class="form-control w-auto" [(ngModel)]="anneeRecherche"
+                placeholder="Rechercher par année" />
+
+            <button class="btn btn-outline-primary mb-5" (click)="exporterExcel()">📁 Export Excel</button>
+        </div>
+
+        <!-- Tableau des carnets -->
+        <table class="table table-bordered table-hover mt-3">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Statut</th>
+                    <th>Secteur</th>
+                    <th>Chambre</th>
+                    <th>Année</th>
+                    <th>Date</th>
+                    <th>Catégorie</th>
+                    <th>Nombre carnets</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let carnet of carnetsPagines">
+                    <td>{{ carnet.nom }}</td>
+                    <td>{{ carnet.prenom }}</td>
+                    <td>{{ carnet.statut }}</td>
+                    <td>{{ carnet.secteur }}</td>
+                    <td>{{ carnet.chambre }}</td>
+                    <td>{{ carnet.annee }}</td>
+                    <td>{{ carnet.date }}</td>
+                    <td>{{ carnet.categorie }}</td>
+                    <td>{{ carnet.nombre }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" (click)="editerCarnet(carnet)">✏️</button>
+                        <button class="btn btn-sm btn-danger" (click)="supprimerCarnet(carnet.id)">🗑️</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-center mt-3" *ngIf="nombreTotalPages > 1">
+            <ul class="pagination">
+                <li class="page-item" [class.disabled]="pageCourante === 1">
+                    <button class="page-link" (click)="pagePrecedente()">«</button>
+                </li>
+                <li class="page-item" *ngFor="let p of [].constructor(nombreTotalPages); let i = index"
+                    [class.active]="pageCourante === i + 1">
+                    <button class="page-link" (click)="changerPage(i + 1)">{{ i + 1 }}</button>
+                </li>
+                <li class="page-item" [class.disabled]="pageCourante === nombreTotalPages">
+                    <button class="page-link" (click)="pageSuivante()">»</button>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Modal formulaire -->
+        <div class="modal-backdrop" *ngIf="formulaireVisible">
+            <div class="modal-fiche bg-white p-4">
+                <button class="btn-close" (click)="fermerFormulaire()">×</button>
+                <h4>{{ modifierId ? 'Modifier un carnet' : 'Ajouter un carnet' }}</h4>
+
+                <!-- Champs -->
+                <div class="form-group"><input class="form-control" [(ngModel)]="nouveauCarnet.nom" placeholder="Nom" />
+                </div>
+                <div class="form-group"><input class="form-control" [(ngModel)]="nouveauCarnet.prenom"
+                        placeholder="Prénom" /></div>
+
+                <div class="form-group">
+                    <label>Statut</label>
+                    <select class="form-control" [(ngModel)]="nouveauCarnet.statut">
+                        <option value="">-- Choisir --</option>
+                        <option>Président</option>
+                        <option>Vice-président</option>
+                        <option>Trésorier</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <select class="form-control" [(ngModel)]="nouveauCarnet.secteur">
+                        <option value="">-- Secteur --</option>
+                        <option>Industrie</option>
+                        <option>Service</option>
+                        <option>Petit Métier</option>
+                        <option>commerce</option>
+                        <option>artisanat</option>
+                        <option>unions locals</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="chambre">Chambre régionale</label>
+                    <input list="chambres" class="form-control" id="chambre" [(ngModel)]="nouveauCarnet.chambre"
+                        placeholder="Sélectionner ou saisir une chambre régionale">
+                    <datalist id="chambres">
+                        <option *ngFor="let chambre of chambresDisponibles" [value]="chambre"></option>
+                    </datalist>
+                </div>
+
+                <div class="form-group"><input type="number" class="form-control" [(ngModel)]="nouveauCarnet.annee"
+                        placeholder="Année" /></div>
+                <div class="form-group"><input type="date" class="form-control" [(ngModel)]="nouveauCarnet.date" />
+                </div>
+                <div class="form-group"><select class="form-control" [(ngModel)]="nouveauCarnet.categorie"
+                        placeholder="Catégorie">
+                        <option value="">-- Choisir --</option>
+                        <option [ngValue]="10">10</option>
+                        <option [ngValue]="15">15</option>
+                        <option [ngValue]="20">20</option>
+                        <option [ngValue]="25">25</option>
+                        <option [ngValue]="30">30</option>
+                        <option [ngValue]="40">40</option>
+                        <option [ngValue]="50">50</option>
+                        <option [ngValue]="100">100</option>
+                        <option [ngValue]="300">300</option>
+                    </select></div>
+                <div class="form-group"><input type="number" class="form-control" [(ngModel)]="nouveauCarnet.nombre"
+                        placeholder="Nombre carnets" /></div>
+
+                <button class="btn btn-primary" (click)="modifierId ? validerModification() : ajouterCarnet()">✅
+                    Enregistrer</button>
+                <button class="btn btn-secondary ms-2" (click)="fermerFormulaire()">Annuler</button>
+            </div>
+        </div>
+    </div>
+</div>

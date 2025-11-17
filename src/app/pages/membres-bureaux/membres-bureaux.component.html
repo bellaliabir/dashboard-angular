@@ -1,0 +1,156 @@
+<div class="content">
+    <div class="container-fluid">
+        <h4>Membres du Bureau Exécutif</h4>
+        <div class="d-flex align-items-center gap-3 flex-wrap mb-2">
+
+            <button class="btn btn-lg btn-success mb-0" (click)="ouvrirFormulaire()">
+                ➕ Ajouter un membre
+            </button>
+            <input type="text" class="form-control mt-3" style="max-width: 300px"
+                placeholder="🔍 Rechercher par nom ou prénom..." [(ngModel)]="termeRecherche" />
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-4 mb-4" *ngFor="let membre of membresFiltresPagines">
+                <div class="card shadow ">
+                    <div class="card-body position-relative ">
+                        <div class="icon-actions">
+                            <div> <button class="btn btn-sm btn-outline-primary"
+                                    (click)="ouvrirFiche(membre)">👁️</button></div>
+                            <div> <button class="btn btn-sm btn-outline-warning"
+                                    (click)="editerMembre(membre)">✏️</button></div>
+                            <div> <button class="btn btn-sm btn-outline-danger"
+                                    (click)="supprimerMembre(membre.id)">🗑️</button></div>
+                        </div>
+
+                        <h5>{{ membre.nom }} {{ membre.prenom }}</h5>
+                        <p class="text-muted">{{ membre.statut }}</p>
+
+                        <h6>Paiements :</h6>
+                        <div *ngFor="let annee of getAnneesMembre(membre)">
+                            {{ annee }} :
+                            <span
+                                [ngClass]="{ 'text-success': membre.paiementsParAnnee[annee], 'text-danger': !membre.paiementsParAnnee[annee] }">
+                                {{ membre.paiementsParAnnee[annee] ? '✅' : '❌' }}
+                            </span>
+                        </div>
+
+
+                        <div class="d-flex justify-content-between action-footer mt-3 mt-3">
+                            <button class="btn btn-outline-secondary btn-sm" (click)="envoyerEmail(membre.email)">✉️
+                                Email</button>
+                            <button class="btn btn-outline-success btn-sm"
+                                (click)="envoyerWhatsApp(membre.telephone)">📱 WhatsApp</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <!-- Pagination -->
+            <div class="d-flex justify-content-center mt-3 pagination-container" *ngIf="nombreTotalPages > 1">
+                <nav>
+                    <ul class="pagination">
+                        <!-- Précédent -->
+                        <li class="page-item" [class.disabled]="pageCourante === 1">
+                            <button class="page-link" (click)="pagePrecedente()">«</button>
+                        </li>
+
+                        <!-- Pages -->
+                        <li class="page-item" *ngFor="let page of [].constructor(nombreTotalPages); let i = index"
+                            [class.active]="pageCourante === i + 1">
+                            <button class="page-link" (click)="changerPage(i + 1)">{{ i + 1 }}</button>
+                        </li>
+
+                        <!-- Suivant -->
+                        <li class="page-item" [class.disabled]="pageCourante === nombreTotalPages">
+                            <button class="page-link" (click)="pageSuivante()">»</button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+
+        </div>
+
+        <!-- Modal Formulaire -->
+        <div class="modal-backdrop" *ngIf="formulaireVisible">
+            <div class="modal-fiche bg-white p-4 shadow">
+                <button class="btn-close" (click)="fermerFormulaire()">×</button>
+                <h4>{{ modifierId ? 'Modifier le membre' : 'Ajouter un membre' }}</h4>
+
+                <div class="form-group"><input class="form-control" [(ngModel)]="nouveauMembre.nom" placeholder="Nom" />
+                </div>
+                <div class="form-group"><input class="form-control" [(ngModel)]="nouveauMembre.prenom"
+                        placeholder="Prénom" /></div>
+                <div class="form-group">
+                    <label for="statut">Statut</label>
+                    <select class="form-control" id="statut" [(ngModel)]="nouveauMembre.statut" name="statut">
+                        <option value="" disabled selected>-- Sélectionner un statut --</option>
+                        <option value="Président">Président</option>
+                        <option value="Vice-président">Vice-président</option>
+                        <option value="Trésorier">Trésorier</option>
+                        <option value="Membre">Membre</option>
+                    </select>
+                </div>
+
+                <div class="form-group"><input class="form-control" [(ngModel)]="nouveauMembre.email"
+                        placeholder="Email" /></div>
+                <div class="form-group"><input class="form-control" [(ngModel)]="nouveauMembre.telephone"
+                        placeholder="Téléphone" /></div>
+                <h6 class="mt-3">Années de paiement</h6>
+                <div *ngFor="let annee of getAnneesMembre(nouveauMembre)">
+                    <label class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <input type="checkbox" [(ngModel)]="nouveauMembre.paiementsParAnnee[annee]" /> {{ annee
+                            }}
+                        </div>
+                        <button class="btn btn-sm btn-danger ms-2"
+                            (click)="supprimerAnneeMembre(nouveauMembre, annee)">🗑️</button>
+                    </label>
+                </div>
+
+                <div class="form-group mt-3">
+                    <label>Ajouter une nouvelle année :</label>
+                    <input type="number" class="form-control" [(ngModel)]="nouveauMembre.anneeTemp" />
+                    <button class="btn btn-sm btn-outline-secondary mt-2"
+                        (click)="ajouterAnneeMembre(nouveauMembre)">Ajouter</button>
+                </div>
+                <div class="mt-4">
+                    <button class="btn btn-primary" (click)="modifierId ? validerModification() : ajouterMembre()">
+                        {{ modifierId ? 'Mettre à jour' : '✅ Ajouter' }}
+                    </button>
+                    <button class="btn btn-secondary ms-2" (click)="fermerFormulaire()">Annuler</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal fiche membre -->
+        <div class="modal-backdrop" *ngIf="ficheVisible">
+            <div class="modal-fiche" id="fiche-membre" (click)="$event.stopPropagation()">
+                <button class="btn-close" (click)="fermerFiche()">×</button>
+                <h4>Détails du membre</h4>
+                <div *ngIf="membreSelectionne">
+                    <p><strong>Nom :</strong> {{ membreSelectionne.nom }}</p>
+                    <p><strong>Prénom :</strong> {{ membreSelectionne.prenom }}</p>
+                    <p><strong>Email :</strong> {{ membreSelectionne.email }}</p>
+                    <p><strong>Téléphone :</strong> {{ membreSelectionne.telephone }}</p>
+                    <p><strong>Statut :</strong> {{ membreSelectionne.statut }}</p>
+
+                    <h6>Paiements :</h6>
+                    <ul>
+                        <li *ngFor="let annee of getAnneesMembre(membreSelectionne)">
+                            {{ annee }} :
+                            <span
+                                [ngClass]="{'text-success': membreSelectionne.paiementsParAnnee[annee], 'text-danger': !membreSelectionne.paiementsParAnnee[annee]}">
+                                {{ membreSelectionne.paiementsParAnnee[annee] ? 'Payé' : 'Non payé' }}
+                            </span>
+                        </li>
+                    </ul>
+
+                    <button class="btn btn-outline-primary mt-3" (click)="telechargerPDF()">
+                        📄 Télécharger la fiche PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>

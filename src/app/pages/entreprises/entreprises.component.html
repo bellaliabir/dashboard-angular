@@ -1,0 +1,307 @@
+<div class="content">
+  <div class="container-fluid">
+    <h4>Liste des Entreprises</h4>
+
+    <!-- Filtres -->
+    <!-- Filtres sur une seule ligne -->
+    <div class=" filtres mb-7">
+
+      <input class="form-control" [(ngModel)]="recherche" (ngModelChange)="pageActuelle = 1" placeholder="🔍 Nom">
+
+
+      <input class="form-control" [(ngModel)]="filtreResponsable" (ngModelChange)="pageActuelle = 1"
+        placeholder="🔍 Responsable">
+
+
+      <input class="form-control" [(ngModel)]="filtreSecteur" (ngModelChange)="pageActuelle = 1"
+        placeholder="🔍 Secteur">
+
+
+      <input class="form-control" [(ngModel)]="filtreChambre" (ngModelChange)="pageActuelle = 1"
+        placeholder="🔍 Chambre Régionale">
+
+    </div>
+
+
+    <!-- Tableau des entreprises -->
+    <div class="boutons-container">
+      <button class="btn btn-primary mb-7 btn-warning" (click)="ouvrirFormulaire()">➕ Add</button>
+      <button class="btn btn-success mb-2 mt-4" (click)="exporterExcel()">
+        Exporter en Excel
+      </button>
+    </div>
+    <table class="table table-bordered table-striped mt-4">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Responsable</th>
+          <th>Matricule Fiscale</th>
+          <th>Email</th>
+          <th>Téléphone</th>
+          <th>Ville</th>
+          <th>Secteur</th>
+          <th>Chambre Régionale</th>
+          <th>Statut</th>
+          <th>Payé</th>
+          <th>Frais</th>
+          <th>Date</th>
+          <th>Années</th>
+          <th>Code</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let entreprise of entreprisesPage">
+          <td>{{ entreprise.nom }}</td>
+          <td>
+            <button class=" btn-link p-0" (click)="afficherFiche(entreprise)">
+              {{ entreprise.responsable }}
+            </button>
+          </td>
+
+          <td>{{ entreprise.matriculeFiscale }}</td>
+          <td>{{ entreprise.email }}</td>
+          <td>
+            {{ entreprise.telephoneMasque ? '••••••••' : entreprise.telephone }}
+            <button class="btn btn-sm btn-link p-0" (click)="entreprise.telephoneMasque = !entreprise.telephoneMasque">
+              {{ entreprise.telephoneMasque ? '👁️ Afficher' : '🙈 Masquer' }}
+            </button>
+          </td>
+          <td>{{ entreprise.ville }}</td>
+          <td>{{ entreprise.secteur }}</td>
+          <td>{{ entreprise.chambreRegionale }}</td>
+          <td>{{ entreprise.statut }}</td>
+          <td><input class="btn-warning" type="checkbox" [checked]="entreprise.paye" disabled /></td>
+          <td>{{ entreprise.fraisPaiement }} TND</td>
+          <td>{{ entreprise.date }}</td>
+          <td>{{ entreprise.annees }}</td>
+          <td>{{ entreprise.code }}</td>
+          
+          <td>
+            <button class="btn btn-warning btn-sm" (click)="editerEntreprise(entreprise)">✏️</button>
+            <button class="btn btn-danger btn-sm" (click)="supprimerEntreprise(entreprise.id)">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+
+    <!-- Pagination -->
+    <nav *ngIf="nombreDePages > 1" class="mt-3">
+      <ul class="pagination justify-content-center">
+        <li class="page-item" [class.disabled]="pageActuelle === 1">
+          <button class="page-link " (click)="pageActuelle = pageActuelle - 1" [disabled]="pageActuelle === 1">
+            « Précédent
+          </button>
+        </li>
+
+        <li class="page-item" *ngFor="let page of [].constructor(nombreDePages); let i = index"
+          [class.active]="pageActuelle === i + 1">
+          <button class="page-link" (click)="pageActuelle = i + 1">{{ i + 1 }}</button>
+        </li>
+
+        <li class="page-item" [class.disabled]="pageActuelle === nombreDePages">
+          <button class="page-link" (click)="pageActuelle = pageActuelle + 1"
+            [disabled]="pageActuelle === nombreDePages">
+            Suivant »
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <div>
+    <!-- Tableau Frais avec filtre multi-année -->
+    <h5 class="mt-4">💰 Total des Frais par Secteur, Chambre et Année</h5>
+
+    <ng-select
+      class="form-control mb-2"
+      [items]="anneesDisponibles"
+      [multiple]="true"
+      [(ngModel)]="anneesFiltrees"
+      
+      (change)="pageFraisActuelle = 1">
+    </ng-select>
+
+<input class="form-control mb-2" [(ngModel)]="rechercheFrais" (ngModelChange)="pageFraisActuelle = 1" placeholder="🔍 Rechercher secteur ou chambre">
+
+
+<table class="table table-bordered table-sm">
+      <thead>
+        <tr>
+          <th>Secteur</th>
+          <th>Chambre</th>
+          <th>Année</th>
+          <th>Total Frais (TND)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of tableauFraisPagine">
+          <td>{{ item.secteur }}</td>
+          <td>{{ item.chambre }}</td>
+          <td>{{ item.annee }}</td>
+          <td><strong>{{ item.total }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+<nav *ngIf="nombreDePagesFrais > 1" class="mt-3">
+      <ul class="pagination justify-content-center">
+        <li class="page-item" [class.disabled]="pageFraisActuelle === 1">
+          <button class="page-link" (click)="pageFraisActuelle = pageFraisActuelle - 1" [disabled]="pageFraisActuelle === 1">« Précédent</button>
+        </li>
+        <li class="page-item" *ngFor="let page of [].constructor(nombreDePagesFrais); let i = index" [class.active]="pageFraisActuelle === i + 1">
+          <button class="page-link" (click)="pageFraisActuelle = i + 1">{{ i + 1 }}</button>
+        </li>
+        <li class="page-item" [class.disabled]="pageFraisActuelle === nombreDePagesFrais">
+          <button class="page-link" (click)="pageFraisActuelle = pageFraisActuelle + 1" [disabled]="pageFraisActuelle === nombreDePagesFrais">Suivant »</button>
+        </li>
+      </ul>
+    </nav>
+
+ <button class="btn btn-outline-success btn-sm mt-2" (click)="exporterFraisExcel()">📥 Exporter Frais Filtré</button>
+</div>
+
+
+
+    <!-- Formulaire -->
+    <!-- Modal formulaire -->
+    <div class="modal-backdrop" *ngIf="formulaireVisible">
+      <div class="modal-fiche bg-white p-4 shadow" style="max-height: 90vh; overflow-y: auto;">
+        <button class="btn-close" (click)="fermerFormulaire()">×</button>
+        <h4>{{ modifierId ? 'Modifier' : 'Nouvelle' }} entreprise</h4>
+
+        <div class="form-group">
+          <input class="form-control" [(ngModel)]="nouvelleEntreprise.nom" placeholder="Nom entreprise">
+        </div>
+
+        <div class="form-group">
+          <input class="form-control" [(ngModel)]="nouvelleEntreprise.responsable" placeholder="Responsable">
+        </div>
+
+        <div class="form-group">
+          <input class="form-control" [(ngModel)]="nouvelleEntreprise.matriculeFiscale" placeholder="Matricule fiscale">
+        </div>
+
+        <div class="form-group">
+          <input class="form-control" type="email" [(ngModel)]="nouvelleEntreprise.email" placeholder="Adresse email"
+            required>
+        </div>
+
+        <div class="form-group">
+          <input class="form-control" [(ngModel)]="nouvelleEntreprise.telephone" placeholder="Téléphone">
+        </div>
+
+        <div class="form-group">
+          <select class="form-control" [(ngModel)]="nouvelleEntreprise.ville">
+            <option value="">-- Ville --</option>
+            <option *ngFor="let ville of villesDisponibles">{{ ville }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <select class="form-control" [(ngModel)]="nouvelleEntreprise.secteur">
+            <option value="">-- Secteur --</option>
+            <option>Industrie</option>
+            <option>Service</option>
+            <option>Petit Métier</option>
+            <option>commerce</option>
+            <option>artisanat</option>
+            <option>unions locals</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="chambre">Chambre régionale</label>
+          <input list="chambres" class="form-control" id="chambre" [(ngModel)]="nouvelleEntreprise.chambreRegionale"
+            placeholder="Sélectionner ou saisir une chambre régionale">
+          <datalist id="chambres">
+            <option *ngFor="let chambre of chambresDisponibles" [value]="chambre"></option>
+          </datalist>
+        </div>
+        <div class="form-group">
+          <select class="form-control" [(ngModel)]="nouvelleEntreprise.statut">
+            <option value="">-- Statut --</option>
+            <option>Président</option>
+            <option>Vice-Président</option>
+            <option>Trésorier</option>
+            <option>Membre</option>
+            <option>Adhérent</option>
+          </select>
+        </div>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" [(ngModel)]="nouvelleEntreprise.paye">
+          <label class="form-check-label">Payé</label>
+        </div>
+
+        <div class="form-group">
+          <select class="form-control" [(ngModel)]="nouvelleEntreprise.fraisPaiement">
+            <option value="">-- fraisPaiement --</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="15">15</option>
+            <option [ngValue]="20">20</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="30">30</option>
+            <option [ngValue]="40">40</option>
+            <option [ngValue]="50">50</option>
+            <option [ngValue]="100">100</option>
+            <option [ngValue]="300">300</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <input type="date" class="form-control" [(ngModel)]="nouvelleEntreprise.date" placeholder="Date">
+        </div>
+
+        <div class="form-group">
+          <input type="number" class="form-control" [(ngModel)]="nouvelleEntreprise.annees" placeholder="Années">
+        </div>
+
+        <div class="form-group">
+          <input class="form-control" [(ngModel)]="nouvelleEntreprise.code" placeholder="Code">
+        </div>
+
+        
+
+        <div class="mt-3">
+          <button class="btn btn-primary" (click)="modifierId ? validerModification() : ajouterEntreprise()">
+            {{ modifierId ? 'Mettre à jour' : 'Ajouter' }}
+          </button>
+          <button class="btn btn-secondary ms-2" (click)="fermerFormulaire()">Annuler</button>
+        </div>
+      </div>
+    </div>
+
+
+
+  </div>
+  <div class="modal-backdrop" *ngIf="ficheVisible">
+    <div class="modal-fiche bg-white p-4 shadow" id="fiche-entreprise">
+      <button class="btn-close" (click)="fermerFiche()">×</button>
+      <h4>Fiche de l’entreprise</h4>
+      <div *ngIf="entrepriseSelectionnee">
+        <p><strong>Nom :</strong> {{ entrepriseSelectionnee.nom }}</p>
+        <p><strong>Responsable :</strong> {{ entrepriseSelectionnee.responsable }}</p>
+        <p><strong>Email :</strong> {{ entrepriseSelectionnee.email }}</p>
+        <p><strong>Téléphone :</strong> {{ entrepriseSelectionnee.telephone }}</p>
+        <p><strong>Matricule Fiscale :</strong> {{ entrepriseSelectionnee.matriculeFiscale }}</p>
+        <p><strong>Ville :</strong> {{ entrepriseSelectionnee.ville }}</p>
+        <p><strong>Secteur :</strong> {{ entrepriseSelectionnee.secteur }}</p>
+        <p><strong>Chambre Régionale :</strong> {{ entrepriseSelectionnee.chambreRegionale }}</p>
+        <p><strong>Statut :</strong> {{ entrepriseSelectionnee.statut }}</p>
+        <p><strong>Payé :</strong> {{ entrepriseSelectionnee.paye ? 'Oui' : 'Non' }}</p>
+        <p><strong>Frais Paiement :</strong> {{ entrepriseSelectionnee.fraisPaiement }} TND</p>
+        <p><strong>Date :</strong> {{ entrepriseSelectionnee.date }}</p>
+        <p><strong>Année :</strong> {{ entrepriseSelectionnee.annees }}</p>
+        <p><strong>Code :</strong> {{ entrepriseSelectionnee.code }}</p>
+        
+      </div>
+
+      <div class="mt-3">
+        <button class="btn btn-secondary me-2" (click)="fermerFiche()">Fermer</button>
+        <button class="btn btn-success" (click)="exporterPDF()">📄 Télécharger PDF</button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

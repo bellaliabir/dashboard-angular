@@ -1,1 +1,190 @@
-/* You can add global styles to this file, and also import other style files */
+.icon-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  z-index: 20;
+}
+
+
+.icon-actions .btn {
+  width: 35px;
+  height: 35px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+   margin: 0 !important; 
+}
+/* === Général === */
+.content {
+  padding: 10px;
+}
+
+/* === Cartes membres === */
+.card {
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+  transition: box-shadow 0.3s ease-in-out;
+  margin-top: 20px;
+  position: relative;
+   padding-right: 50px; /* Espace pour les icônes à droite */
+  min-height: 260px;   /* Empêche la carte de devenir trop petite */
+  overflow: hidden;    /* Garde les icônes à l'intérieur */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  z-index: 15;
+}
+
+.card:hover {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.card-body {
+  text-align: left;
+  position: relative; /* important pour positionner les boutons */
+  min-height: 200px;
+  padding-left: 15px;
+  padding-right: 15px;
+   flex: 1;
+    display: flex;
+  flex-direction: column;
+  justify-content: space-between; 
+}
+
+.card img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #1abc9c;
+}
+
+.card h5 {
+  margin: 10px 0 5px;
+  font-weight: 600;
+}
+
+.card .text-muted {
+  font-size: 14px;
+}
+
+.card .btn {
+  margin: 2px;
+  margin-bottom: 50px;
+}
+
+/* === Positionnement vertical à droite des boutons 👁️ ✏️ 🗑️ === */
+
+/* === Boutons bas (Email & WhatsApp) === */
+.card .d-flex button {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+
+/* === Modal backdrop === */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 100vw;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1050;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: auto;
+}
+
+/* === Contenu modal centré === */
+.modal-fiche {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  font-family: Arial, sans-serif;
+}
+
+/* === Bouton de fermeture === */
+.btn-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 24px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* === Formulaire === */
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group input[type='text'],
+.form-group input[type='email'],
+.form-group input[type='number'] {
+  border-radius: 8px;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+}
+
+/* === Années de paiement (checkboxes) === */
+label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+/* === Couleurs paiements === */
+.text-success {
+  font-weight: bold;
+  color: green;
+}
+
+.text-danger {
+  font-weight: bold;
+  color: red;
+}
+
+/* === Espacement entre champs de formulaire dynamique === */
+.form-group .d-flex {
+  gap: 10px;
+}
+.action-footer {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 30px; /* pousse le bloc en bas */
+}
+button.btn-success {
+  margin-bottom: 2px; /* au lieu de 1.5rem (~mb-4) */
+}
+
+.row {
+  margin-top: 1px; /* réduit l’espace avant les cartes */
+   margin-bottom: 100 px;
+}
+.pagination-container {
+  position: sticky;
+  bottom: 0;
+  
+  z-index: 10;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.fontSeize{
+  font-size: 16px;
+  color: azure;
+}
